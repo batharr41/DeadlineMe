@@ -13,13 +13,8 @@ environment.
 import re
 from pathlib import Path
 
-PROOF_SCREEN = (
-    Path(__file__).resolve().parents[2]
-    / "mobile"
-    / "src"
-    / "screens"
-    / "ProofScreen.js"
-)
+MOBILE_SRC = Path(__file__).resolve().parents[2] / "mobile" / "src"
+PROOF_SCREEN = MOBILE_SRC / "screens" / "ProofScreen.js"
 
 
 def _uses_images_media_type(source: str, picker: str) -> bool:
@@ -44,4 +39,17 @@ def test_pickers_use_media_type_string_array():
     )
     assert _uses_images_media_type(source, "launchCameraAsync"), (
         "launchCameraAsync should pass mediaTypes: ['images']"
+    )
+
+
+def test_no_mobile_source_uses_deprecated_media_type_options():
+    offenders = [
+        str(path.relative_to(MOBILE_SRC))
+        for path in MOBILE_SRC.rglob("*.js")
+        if "MediaTypeOptions" in path.read_text(encoding="utf-8")
+    ]
+
+    assert not offenders, (
+        "mobile source still references the deprecated MediaTypeOptions enum: "
+        + ", ".join(offenders)
     )
